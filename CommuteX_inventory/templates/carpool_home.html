@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Car Pool | CommuteX{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:18px;">
+    <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 6px;">Car Pool</h2>
+        <p style="margin:0; color:var(--muted); font-size:14px;">
+          Create a pool or join an available one.
+        </p>
+      </div>
+
+      <a href="{% url 'landing' %}" style="text-decoration:none;">
+        <button class="btn" style="width:auto; padding:10px 14px;">Home</button>
+      </a>
+    </div>
+
+    <div style="margin-top:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));">
+
+      <!-- Create Pool -->
+      <a href="{% url 'carpool_create' %}" style="text-decoration:none;">
+        <div style="
+          background:#fff;
+          border:1px solid var(--border);
+          border-radius:12px;
+          padding:16px;
+          transition:transform .15s ease, box-shadow .15s ease;
+        " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 24px rgba(11,75,149,.12)';"
+          onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+
+          <div style="font-weight:900; color:var(--primary); margin-bottom:8px; font-size:18px;">
+            Create Pool
+          </div>
+          <div style="color:var(--muted); font-size:14px; line-height:1.4;">
+            Create your route and time, then match with another student.
+          </div>
+        </div>
+      </a>
+
+      <!-- Join Pool -->
+      <a href="{% url 'carpool_join' %}" style="text-decoration:none;">
+        <div style="
+          background:#fff;
+          border:1px solid var(--border);
+          border-radius:12px;
+          padding:16px;
+          transition:transform .15s ease, box-shadow .15s ease;
+        " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 24px rgba(11,75,149,.12)';"
+          onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+
+          <div style="font-weight:900; color:var(--primary); margin-bottom:8px; font-size:18px;">
+            Join Pool
+          </div>
+          <div style="color:var(--muted); font-size:14px; line-height:1.4;">
+            Browse available pools and join the one that fits your destination.
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+{% endblock %}

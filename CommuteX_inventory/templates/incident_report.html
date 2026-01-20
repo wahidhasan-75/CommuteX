@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Report Incident | CommuteX{% endblock %}
+
+{% block content %}
+<style>
+  .field{margin-top:14px;}
+  .label{display:block; font-weight:900; margin-bottom:6px;}
+  .input, select, textarea{
+    width:100%;
+    padding:12px 12px;
+    border:1px solid var(--border);
+    border-radius:14px;
+    background:#fff;
+    font-size:14px;
+  }
+  .seg{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .seg input{display:none;}
+  .seg label{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:12px 12px;
+    font-weight:900;
+    cursor:pointer;
+    background:#fff;
+  }
+  .seg input:checked + label{
+    border-color: rgba(11,75,149,.35);
+    box-shadow: 0 10px 24px rgba(11,75,149,.12);
+    background: rgba(11,75,149,.06);
+  }
+  .hint{color:var(--muted); font-size:13px; margin-top:6px;}
+  .err{color:#b91c1c; font-weight:800; margin-top:6px;}
+</style>
+
+<div class="card" style="padding:18px;">
+  <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 6px;">Report Incident</h2>
+      <p style="margin:0; color:var(--muted); font-size:14px;">Send a service-bound report for review ({{ service_kind }}).</p>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'feedback_page' %}" style="text-decoration:none;">
+        <button class="btn" style="width:auto; padding:10px 14px;">Back</button>
+      </a>
+    </div>
+  </div>
+
+  <div style="margin-top:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));">
+    <div class="card" style="box-shadow:none;">
+      <div style="font-weight:900; color:var(--primary);">{{ service.route_name }}</div>
+      <div style="margin-top:6px; color:var(--muted); font-size:13px;">{{ service.start_location }} → {{ service.end_location }}</div>
+      <div style="margin-top:10px; display:grid; gap:6px; font-size:14px;">
+        <div><span style="color:var(--muted);">Pickup:</span> {{ service.pickup|default:"—" }}</div>
+        <div><span style="color:var(--muted);">Drop-off:</span> {{ service.dropoff|default:"—" }}</div>
+        <div><span style="color:var(--muted);">Vehicle:</span> {{ service.vehicle_type|default:"—" }}</div>
+        <div><span style="color:var(--muted);">Time:</span> {{ service.available_time|default:"—" }}</div>
+      </div>
+      <div class="hint" style="margin-top:12px;">
+        Reports are tied to this service and reviewed by the transport team.
+      </div>
+    </div>
+
+    <div class="card" style="box-shadow:none;">
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="field">
+          <span class="label">Incident nature</span>
+          <div class="seg">
+            {# Render nature as a segmented control #}
+            {% for radio in form.nature %}
+              <div>
+                {{ radio.tag }}
+                <label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+              </div>
+            {% endfor %}
+          </div>
+          {% if form.nature.errors %}
+            <div class="err">{{ form.nature.errors|striptags }}</div>
+          {% endif %}
+          <div class="hint">Choose <b>Positive</b> for appreciation, <b>Negative</b> for problems or concerns.</div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="{{ form.category.id_for_label }}">Category</label>
+          {{ form.category }}
+          {% if form.category.errors %}
+            <div class="err">{{ form.category.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label class="label" for="{{ form.description.id_for_label }}">Description</label>
+          {{ form.description }}
+          {% if form.description.errors %}
+            <div class="err">{{ form.description.errors|striptags }}</div>
+          {% endif %}
+          <div class="hint">Include what happened and any details that can help us investigate.</div>
+        </div>
+
+        <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+          <button class="btn btnPrimary" type="submit" style="width:auto; padding:10px 14px;">Submit report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Services | CommuteX{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:18px;">
+    <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 6px;">Services</h2>
+        <p style="margin:0; color:var(--muted); font-size:14px;">
+          Browse available routes & transport options.
+        </p>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'landing' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px; background:#fff; color:var(--primary); border:1px solid var(--border);">
+            Home
+          </button>
+        </a>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'profile' %}" style="text-decoration:none;">
+            <button class="btn" style="width:auto; padding:10px 14px;">Profile</button>
+          </a>
+        {% else %}
+          <a href="{% url 'login' %}" style="text-decoration:none;">
+            <button class="btn" style="width:auto; padding:10px 14px;">Login</button>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <form method="get" action="" style="margin-top:16px;">
+      <div style="display:grid; gap:10px; grid-template-columns: 1.2fr 1fr 1fr auto; align-items:end;">
+        <div>
+          <label style="display:block; font-size:14px; margin:8px 0 6px;">Search (route / location / pickup / drop-off)</label>
+          <input type="text" name="q" value="{{ q|default:'' }}"
+                 placeholder="e.g. Dhanmondi, Badda, Uttara, Metro"
+                 style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+        </div>
+
+        <div>
+          <label style="display:block; font-size:14px; margin:8px 0 6px;">Service Type</label>
+          <select name="service_type"
+                  style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+            <option value="">All</option>
+            {% for v,label in service_type_options %}
+              <option value="{{ v }}" {% if selected_service_type == v %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:14px; margin:8px 0 6px;">Vehicle Type</label>
+          <select name="vehicle_type"
+                  style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+            <option value="">All</option>
+            {% for v in vehicle_type_choices %}
+              <option value="{{ v }}" {% if selected_vehicle_type == v %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <button class="btn btnPrimary" style="width:auto; padding:10px 14px;" type="submit">Apply</button>
+      </div>
+    </form>
+
+    <!-- Service Cards -->
+    <div style="margin-top:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));">
+
+      {% for row in rows %}
+        {% with s=row.s %}
+        <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px;">
+          <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
+            <div>
+              <div style="font-weight:900; color:var(--primary); margin-bottom:4px;">
+                {{ s.route_name|default:"Route" }}
+              </div>
+              <div style="color:var(--muted); font-size:13px;">
+                {{ row.service_type_label|default:s.service_type }} • {{ s.vehicle_type|default:"Vehicle" }}
+              </div>
+            </div>
+
+            <div style="text-align:right;">
+              <div style="font-weight:900;">৳ {{ s.cost|default:"0" }}</div>
+              <div style="color:var(--muted); font-size:12px;">per trip</div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px; display:grid; gap:6px; font-size:14px;">
+            <div><b>From:</b> {{ s.start_location|default:"—" }}</div>
+            <div><b>To:</b> {{ s.end_location|default:"—" }}</div>
+            <div><b>Pickup:</b> {{ s.pickup|default:"—" }}</div>
+            <div><b>Dropoff:</b> {{ s.dropoff|default:"—" }}</div>
+            <div><b>Frequency:</b> {{ s.frequency|default:"—" }}</div>
+            <div><b>Available:</b> {{ s.available_time|default:"—" }}</div>
+          </div>
+
+          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+            {% if s.service_type == "bracu_transport" %}
+              {% if user.is_authenticated %}
+                <a href="{% url 'booking_page' %}?service_id={{ s.service_id }}" style="text-decoration:none;">
+                  <button class="btn btnPrimary" style="width:auto; padding:10px 14px;">Book seat</button>
+                </a>
+              {% else %}
+                <a href="{% url 'login' %}" style="text-decoration:none;">
+                  <button class="btn btnPrimary" style="width:auto; padding:10px 14px;">Login to book</button>
+                </a>
+              {% endif %}
+            {% elif s.service_type == "public_transport" %}
+              <a href="{% url 'public_transport_home' %}" style="text-decoration:none;">
+                <button class="btn" style="width:auto; padding:10px 14px;">Public Transport</button>
+              </a>
+            {% elif s.service_type == "carpool" %}
+              <a href="{% url 'carpool_home' %}" style="text-decoration:none;">
+                <button class="btn" style="width:auto; padding:10px 14px;">Carpool</button>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+        {% endwith %}
+      {% empty %}
+        <div style="padding:14px; border:1px dashed var(--border); border-radius:12px; color:var(--muted);">
+          No services found.
+        </div>
+      {% endfor %}
+
+    </div>
+  </div>
+{% endblock %}

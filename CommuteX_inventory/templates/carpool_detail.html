@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Carpool Details | CommuteX{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:18px;">
+    <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 6px;">Carpool Details</h2>
+        <p style="margin:0; color:var(--muted); font-size:14px;">
+          Status:
+          {% if joiner %}
+            <b>MATCHED</b>
+          {% else %}
+            <b>OPEN</b>
+          {% endif %}
+        </p>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'carpool_home' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px;">Back</button>
+        </a>
+        <a href="{% url 'landing' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px;">Home</button>
+        </a>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));">
+
+      <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px;">
+        <div style="font-weight:900; color:var(--primary); margin-bottom:10px;">Trip info</div>
+
+        <div style="display:grid; gap:6px; font-size:14px;">
+          <div><b>Route:</b> {{ service.route_name }}</div>
+          <div><b>From:</b> {{ service.start_location }}</div>
+          <div><b>To:</b> {{ service.end_location }}</div>
+          <div><b>Pickup:</b> {{ service.pickup }}</div>
+          <div><b>Drop-off:</b> {{ service.dropoff }}</div>
+          <div><b>Vehicle:</b> {{ service.vehicle_type }}</div>
+          <div><b>Time:</b> {{ service.available_time }}</div>
+          <div><b>Cost:</b> ৳ {{ service.cost }}</div>
+          <div><b>Stoppage:</b> {{ service.stoppage }}</div>
+        </div>
+      </div>
+
+      <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px;">
+        <div style="font-weight:900; color:var(--primary); margin-bottom:10px;">Passenger info</div>
+
+        {% if not joiner %}
+          <div style="color:var(--muted); font-size:14px; line-height:1.5;">
+            This pool is still <b>open</b>. Once someone joins, their info will appear here.
+          </div>
+        {% else %}
+          {% if passenger %}
+            <div style="display:grid; gap:8px; font-size:14px;">
+              <div><b>Name:</b> {{ passenger.name|default:"—" }}</div>
+              <div><b>User ID:</b> {{ passenger.user_id|default:"—" }}</div>
+              <div><b>Phone:</b> {{ passenger.phone|default:"—" }}</div>
+              <div><b>Area:</b> {{ passenger.area|default:"—" }}, {{ passenger.city|default:"—" }}</div>
+              <div><b>Verification:</b> {{ passenger.verification_status|default:"—" }}</div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <a href="{% url 'profile' %}" style="text-decoration:none;">
+                <button class="btn" style="width:auto; padding:10px 14px;">Open my profile</button>
+              </a>
+            </div>
+          {% else %}
+            <div style="color:var(--muted);">Matched, but passenger info not available.</div>
+          {% endif %}
+        {% endif %}
+      </div>
+
+    </div>
+
+    <div style="margin-top:14px; color:var(--muted); font-size:13px;">
+      Tip: After matching, you can immediately create or join another pool again.
+    </div>
+  </div>
+{% endblock %}

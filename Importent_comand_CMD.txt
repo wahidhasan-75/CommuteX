@@ -1,0 +1,8 @@
+## Active
+python -m venv venv
+.\venv\Scripts\activate
+
+## Run site
+python manage.py migrate
+python manage.py runserver
+"C:\Users\Shimanto\AppData\Local\Programs\Python\Python313\python.exe" manage.py runserver

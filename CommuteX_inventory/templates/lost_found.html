@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Lost & Found | BRACU Transport{% endblock %}
+
+{% block content %}
+<style>
+  .row{display:grid; gap:12px; grid-template-columns: 1fr 1fr;}
+  @media (max-width: 900px){ .row{grid-template-columns:1fr;} }
+  .field label{display:block; font-size:14px; margin:10px 0 6px;}
+  .field input,.field select{
+    width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px;
+    outline:none; background:#fff; font-size:14px;
+  }
+  .field input:focus,.field select:focus{border-color:var(--primary);}
+  .btn{
+    padding:10px 14px; border-radius:12px; border:1px solid rgba(11,75,149,.25);
+    background:var(--primary); color:#fff; font-weight:800; cursor:pointer;
+  }
+  .item{border:1px solid var(--border); border-radius:14px; padding:12px; background:#fff;}
+  .item h4{margin:0 0 6px;}
+  .meta{margin:0; color:var(--muted); font-size:13px;}
+</style>
+
+<div style="display:flex; align-items:end; justify-content:space-between; gap:10px; margin-bottom:12px;">
+  <div>
+    <h1 style="margin:0 0 6px;">Lost &amp; Found</h1>
+    <p style="margin:0; color:var(--muted)">Report items and browse recent reports.</p>
+  </div>
+  <a href="{% url 'bracu_transport' %}" style="text-decoration:none; color:var(--primary); font-weight:800;">← Back</a>
+</div>
+
+<div class="row">
+  <div class="card">
+    <h3 style="margin:0 0 10px;">Report an Item</h3>
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="field"><label>Service</label>{{ form.service }}</div>
+      <div class="field"><label>Reporter Name</label>{{ form.reporter_name }}</div>
+      <div class="field"><label>Reporter Contact</label>{{ form.reporter_contact }}</div>
+      <div class="field"><label>Item Name</label>{{ form.item_name }}</div>
+      <div class="field"><label>Item Details</label>{{ form.item_details }}</div>
+      <div class="field"><label>Location Reported</label>{{ form.location_reported }}</div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field"><label>Lost?</label>{{ form.lost }}</div>
+        <div class="field"><label>Found?</label>{{ form.found }}</div>
+      </div>
+
+      <div class="field"><label>Date Reported</label>{{ form.date_reported }}</div>
+
+      <div style="margin-top:12px;">
+        <button class="btn" type="submit">Submit Report</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 10px;">Recent Reports</h3>
+
+    {% if items %}
+      <div style="display:grid; gap:10px;">
+        {% for it in items %}
+          <div class="item">
+            <h4>{{ it.item_name }}</h4>
+            <p class="meta">
+              {{ it.reporter_name }} • {{ it.reporter_contact }} • {{ it.location_reported }} • {{ it.date_reported }}
+              {% if it.lost == "Yes" %} • Lost{% endif %}
+              {% if it.found == "Yes" %} • Found{% endif %}
+            </p>
+            <p style="margin:8px 0 0; color:var(--text); font-size:14px;">{{ it.item_details }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="margin:0; color:var(--muted)">No reports yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

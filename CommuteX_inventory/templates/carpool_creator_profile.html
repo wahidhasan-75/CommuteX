@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Creator Profile | CommuteX{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:18px;">
+    <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 6px;">Creator profile</h2>
+        <p style="margin:0; color:var(--muted); font-size:14px;">
+          Pool: <b>{{ service.route_name }}</b>
+        </p>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'carpool_join' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px;">Back</button>
+        </a>
+        <a href="{% url 'landing' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px;">Home</button>
+        </a>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px;">
+      <div style="font-weight:900; color:var(--primary); margin-bottom:10px;">Passenger you’ll go with</div>
+
+      <div style="display:grid; gap:8px; font-size:14px;">
+        <div><b>Name:</b> {{ creator.name|default:"—" }}</div>
+        <div><b>User ID:</b> {{ creator.user_id|default:"—" }}</div>
+        <div><b>Phone:</b> {{ creator.phone|default:"—" }}</div>
+        <div><b>Area:</b> {{ creator.area|default:"—" }}, {{ creator.city|default:"—" }}</div>
+        <div><b>Verification:</b> {{ creator.verification_status|default:"—" }}</div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

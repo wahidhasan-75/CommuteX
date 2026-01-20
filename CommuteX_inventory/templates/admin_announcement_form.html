@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Admin | Announcement | CommuteX{% endblock %}
+
+{% block content %}
+<style>
+  .grid{display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));}
+  .field label{display:block; font-size:13px; margin:0 0 6px; color:var(--muted);}
+  .field input,.field select,.field textarea{width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;}
+  .note{color:var(--muted); font-size:12px;}
+</style>
+
+<div class="card" style="padding:18px;">
+  <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 6px;">{% if mode == "edit" %}Edit Announcement{% else %}New Announcement{% endif %}</h2>
+      <p style="margin:0; color:var(--muted); font-size:14px;">Create official transport updates visible to users.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'admin_announcement_list' %}" style="text-decoration:none;">
+        <button class="btn" style="width:auto; padding:10px 14px; background:#fff; color:var(--primary); border:1px solid var(--border);">Back</button>
+      </a>
+    </div>
+  </div>
+
+  <form method="post" style="margin-top:14px;">
+    {% csrf_token %}
+
+    <div class="grid">
+      <div class="field" style="grid-column:1/-1;">
+        <label>Title</label>
+        <input type="text" name="title" value="{{ form.title.value|default_if_none:'' }}" placeholder="e.g., Route change notice" />
+        {% if form.title.errors %}<div class="note" style="color:#ef4444;">{{ form.title.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <div class="field" style="grid-column:1/-1;">
+        <label>Body</label>
+        <textarea name="body" rows="4" placeholder="Write the announcement...">{{ form.body.value|default_if_none:'' }}</textarea>
+        {% if form.body.errors %}<div class="note" style="color:#ef4444;">{{ form.body.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label>Audience</label>
+        <select name="audience">
+          {% for v,label in form.fields.audience.choices %}
+            <option value="{{ v }}" {% if form.audience.value == v %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        {% if form.audience.errors %}<div class="note" style="color:#ef4444;">{{ form.audience.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label>Active</label>
+        <div style="display:flex; gap:10px; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+          <input type="checkbox" name="is_active" value="1" {% if form.is_active.value or form.is_active.value == None %}{% if form.is_active.value != False %}checked{% endif %}{% endif %} />
+          <div>
+            <div style="font-weight:900;">Visible to users</div>
+            <div class="note">If unchecked, users will not see it on Announcements page.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+      <button class="btn btnPrimary" type="submit" style="width:auto; padding:10px 14px;">{% if mode == "edit" %}Save Changes{% else %}Publish{% endif %}</button>
+      <a href="{% url 'admin_announcement_list' %}" style="text-decoration:none;">
+        <button class="btn" type="button" style="width:auto; padding:10px 14px; background:#fff; color:var(--primary); border:1px solid var(--border);">Cancel</button>
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

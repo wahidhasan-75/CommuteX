@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Admin | Feedback #{{ fb.feedback_id }} | CommuteX{% endblock %}
+
+{% block content %}
+<style>
+  .two{display:grid; gap:12px; grid-template-columns: 1.1fr .9fr;}
+  .box{background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px;}
+  .label{color:var(--muted); font-size:13px;}
+  .v{font-weight:900;}
+  .field label{display:block; font-size:13px; margin:0 0 6px; color:var(--muted);}
+  .field select,.field textarea{width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;}
+</style>
+
+<div class="card" style="padding:18px;">
+  <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 6px;">Feedback #{{ fb.feedback_id }}</h2>
+      <p style="margin:0; color:var(--muted); font-size:14px;">Update status and optionally notify the student.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'admin_feedback_list' %}" style="text-decoration:none;">
+        <button class="btn" style="width:auto; padding:10px 14px; background:#fff; color:var(--primary); border:1px solid var(--border);">Back</button>
+      </a>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:16px;">
+    <div class="box">
+      <div style="display:grid; gap:10px;">
+        <div>
+          <div class="label">Service</div>
+          <div class="v">{{ service.route_name|default:"—" }}</div>
+          <div style="color:var(--muted); font-size:12px;">{{ service.service_type|default:"" }} • {{ service.vehicle_type|default:"" }}</div>
+        </div>
+        <div>
+          <div class="label">Student</div>
+          <div class="v">{{ fb.user.name|default:"—" }}</div>
+          <div style="color:var(--muted); font-size:12px;">{{ fb.user.user_id|default:"" }} • {{ fb.user.phone|default:"" }}</div>
+        </div>
+        <div>
+          <div class="label">Rating</div>
+          <div class="v">{{ fb.ratings }}/5</div>
+        </div>
+        <div>
+          <div class="label">Category</div>
+          <div class="v">{{ fb.category }}</div>
+        </div>
+        <div>
+          <div class="label">Comment</div>
+          <div style="margin-top:6px; white-space:pre-wrap;">{{ fb.comment|default:"(No comment)" }}</div>
+        </div>
+        <div>
+          <div class="label">Submitted</div>
+          <div class="v">{{ fb.date }} {{ fb.time|time:"h:i A" }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="field">
+          <label>Current status</label>
+          <div style="font-weight:900; margin-bottom:10px;">{{ fb.status }}</div>
+        </div>
+
+        <div class="field">
+          <label>Update status</label>
+          {{ form.status }}
+          {% if form.status.errors %}<div class="msg">{{ form.status.errors }}</div>{% endif %}
+        </div>
+
+        <div class="field" style="margin-top:12px;">
+          <label>Optional user notification</label>
+          {{ form.notify_message }}
+          {% if form.notify_message.errors %}<div class="msg">{{ form.notify_message.errors }}</div>{% endif %}
+        </div>
+
+        <button class="btn btnPrimary" style="margin-top:12px; width:100%; padding:10px 14px;" type="submit">
+          Save changes
+        </button>
+      </form>
+
+      <div style="margin-top:12px; color:var(--muted); font-size:12px;">
+        Note: Admins can change status but cannot edit feedback content.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

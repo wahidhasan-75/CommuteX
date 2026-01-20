@@ -1,0 +1,93 @@
+{% extends "base_auth.html" %}
+{% block title %}Sign up{% endblock %}
+
+{% block content %}
+  <h2 style="margin:0 0 6px;">Sign up</h2>
+  <p style="margin:0 0 10px; color:var(--muted); font-size:14px;">Create your account.</p>
+
+  {% if form.non_field_errors %}
+    <div class="error">{{ form.non_field_errors|striptags }}</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+
+    <label for="id_username">Username</label>
+    <input id="id_username" name="username" type="text" required
+           value="{{ form.username.value|default_if_none:'' }}">
+
+    {% if form.username.errors %}<div class="error">{{ form.username.errors|striptags }}</div>{% endif %}
+
+    <label for="id_email">Email</label>
+    <input id="id_email" name="email" type="email" required
+           value="{{ form.email.value|default_if_none:'' }}">
+
+    {% if form.email.errors %}<div class="error">{{ form.email.errors|striptags }}</div>{% endif %}
+
+    <label for="id_user_id">Student ID</label>
+    <input id="id_user_id" name="user_id" type="text" maxlength="8" required
+           value="{{ form.user_id.value|default_if_none:'' }}">
+
+    {% if form.user_id.errors %}<div class="error">{{ form.user_id.errors|striptags }}</div>{% endif %}
+
+    <label for="id_name">Name</label>
+    <input id="id_name" name="name" type="text" required
+           value="{{ form.name.value|default_if_none:'' }}">
+
+    {% if form.name.errors %}<div class="error">{{ form.name.errors|striptags }}</div>{% endif %}
+
+    <label for="id_phone">Phone</label>
+    <input id="id_phone" name="phone" type="text" required
+           value="{{ form.phone.value|default_if_none:'' }}">
+
+    {% if form.phone.errors %}<div class="error">{{ form.phone.errors|striptags }}</div>{% endif %}
+
+    <label for="id_date_of_birth">Date of birth</label>
+    <input id="id_date_of_birth" name="date_of_birth" type="date" required
+           value="{{ form.date_of_birth.value|default_if_none:'' }}">
+
+    {% if form.date_of_birth.errors %}<div class="error">{{ form.date_of_birth.errors|striptags }}</div>{% endif %}
+
+    <label for="id_gender">Gender</label>
+    <select id="id_gender" name="gender" required>
+      <option value="">Select</option>
+      <option value="Male" {% if form.gender.value == "Male" %}selected{% endif %}>Male</option>
+      <option value="Female" {% if form.gender.value == "Female" %}selected{% endif %}>Female</option>
+      <option value="Other" {% if form.gender.value == "Other" %}selected{% endif %}>Other</option>
+    </select>
+
+    {% if form.gender.errors %}<div class="error">{{ form.gender.errors|striptags }}</div>{% endif %}
+
+    <label for="id_street">Street</label>
+    <input id="id_street" name="street" type="text" required
+           value="{{ form.street.value|default_if_none:'' }}">
+
+    {% if form.street.errors %}<div class="error">{{ form.street.errors|striptags }}</div>{% endif %}
+
+    <label for="id_area">Area</label>
+    <input id="id_area" name="area" type="text" required
+           value="{{ form.area.value|default_if_none:'' }}">
+
+    {% if form.area.errors %}<div class="error">{{ form.area.errors|striptags }}</div>{% endif %}
+
+    <label for="id_city">City</label>
+    <input id="id_city" name="city" type="text" required
+           value="{{ form.city.value|default_if_none:'' }}">
+
+    {% if form.city.errors %}<div class="error">{{ form.city.errors|striptags }}</div>{% endif %}
+
+    <label for="id_password1">Password</label>
+    <input id="id_password1" name="password1" type="password" autocomplete="new-password" required>
+    {% if form.password1.errors %}<div class="error">{{ form.password1.errors|striptags }}</div>{% endif %}
+
+    <label for="id_password2">Confirm password</label>
+    <input id="id_password2" name="password2" type="password" autocomplete="new-password" required>
+    {% if form.password2.errors %}<div class="error">{{ form.password2.errors|striptags }}</div>{% endif %}
+
+    <button class="btn" type="submit">Create account</button>
+  </form>
+
+  <div class="foot">
+    Already have an account? <a href="{% url 'login' %}">Login</a>
+  </div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Driver Information | BRACU Transport{% endblock %}
+
+{% block content %}
+<style>
+  table{width:100%; border-collapse:collapse;}
+  th,td{padding:10px 8px; border-bottom:1px solid var(--border); text-align:left; font-size:14px;}
+  th{color:var(--muted); font-weight:900;}
+</style>
+
+<div style="display:flex; align-items:end; justify-content:space-between; gap:10px; margin-bottom:12px;">
+  <div>
+    <h1 style="margin:0 0 6px;">Driver Information</h1>
+    <p style="margin:0; color:var(--muted)">Driver list and assigned services.</p>
+  </div>
+  <a href="{% url 'bracu_transport' %}" style="text-decoration:none; color:var(--primary); font-weight:800;">← Back</a>
+</div>
+
+<div class="card">
+  {% if drivers %}
+    <table>
+      <thead>
+        <tr>
+          <th>License</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Schedule</th>
+          <th>Service</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in drivers %}
+        <tr>
+          <td>{{ d.license_no }}</td>
+          <td>{{ d.name }}</td>
+          <td>{{ d.phone }}</td>
+          <td>{{ d.schedule }}</td>
+          <td>{{ d.service.route_name }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="margin:0; color:var(--muted)">No driver data yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

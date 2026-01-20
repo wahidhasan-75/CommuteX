@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Report Item | CommuteX{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:18px;">
+    <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 6px;">Report Lost / Found Item</h2>
+        <p style="margin:0; color:var(--muted); font-size:14px;">Service-bound reporting.</p>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'lostfound_page' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px;">Back</button>
+        </a>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));">
+      <div class="card" style="box-shadow:none;">
+        <div style="font-weight:900; color:var(--primary);">{{ service.route_name }}</div>
+        <div style="margin-top:6px; color:var(--muted); font-size:13px;">{{ service.start_location }} → {{ service.end_location }}</div>
+        <div style="margin-top:6px; font-size:13px;"><span style="color:var(--muted);">Pickup:</span> {{ service.pickup }}</div>
+        <div style="margin-top:4px; font-size:13px;"><span style="color:var(--muted);">Drop-off:</span> {{ service.dropoff }}</div>
+        <div style="margin-top:4px; font-size:13px;"><span style="color:var(--muted);">Time:</span> {{ service.available_time }}</div>
+        <div style="margin-top:4px; font-size:13px;"><span style="color:var(--muted);">Type:</span> {{ service.service_type }}</div>
+      </div>
+
+      <div class="card" style="box-shadow:none;">
+        <form method="post">
+          {% csrf_token %}
+
+          <div style="margin-bottom:12px;">
+            <div style="font-weight:900; margin-bottom:6px;">Report Type</div>
+            {{ form.report_type }}
+            {% if form.report_type.errors %}
+              <div style="color:#b91c1c; font-weight:800; margin-top:6px;">{{ form.report_type.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="font-weight:900; margin-bottom:6px;">Item Name</div>
+            {{ form.item_name }}
+            {% if form.item_name.errors %}
+              <div style="color:#b91c1c; font-weight:800; margin-top:6px;">{{ form.item_name.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="font-weight:900; margin-bottom:6px;">Item Details</div>
+            {{ form.item_details }}
+            {% if form.item_details.errors %}
+              <div style="color:#b91c1c; font-weight:800; margin-top:6px;">{{ form.item_details.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="font-weight:900; margin-bottom:6px;">Location Reported</div>
+            {{ form.location_reported }}
+            {% if form.location_reported.errors %}
+              <div style="color:#b91c1c; font-weight:800; margin-top:6px;">{{ form.location_reported.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="font-weight:900; margin-bottom:6px;">Contact (auto-filled)</div>
+            <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">We use your registered phone number for this report.</div>
+            {{ form.reporter_contact }}
+            {% if form.reporter_contact.errors %}
+              <div style="color:#b91c1c; font-weight:800; margin-top:6px;">{{ form.reporter_contact.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button class="btn btnPrimary" type="submit" style="width:auto; padding:10px 14px;">Submit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Admin | Announcements | CommuteX{% endblock %}
+
+{% block content %}
+<style>
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:end;}
+  .field label{display:block; font-size:13px; margin:0 0 6px; color:var(--muted);}
+  .field input{padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff; min-width:280px;}
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  th,td{padding:10px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+  th{font-size:12px; color:var(--muted); letter-spacing:.04em; text-transform:uppercase;}
+  .pill{display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:900; border:1px solid rgba(11,75,149,.18); color:var(--primary); background:rgba(11,75,149,.06);}
+  .note{color:var(--muted); font-size:12px;}
+</style>
+
+<div class="card" style="padding:18px;">
+  <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 6px;">Manage Announcements</h2>
+      <p style="margin:0; color:var(--muted); font-size:14px;">Publish official route and schedule updates for users.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'admin_dashboard' %}" style="text-decoration:none;">
+        <button class="btn" style="width:auto; padding:10px 14px; background:#fff; color:var(--primary); border:1px solid var(--border);">Dashboard</button>
+      </a>
+      <a href="{% url 'admin_announcement_create' %}" style="text-decoration:none;">
+        <button class="btn btnPrimary" style="width:auto; padding:10px 14px;">New Announcement</button>
+      </a>
+    </div>
+  </div>
+
+  <form method="get" style="margin-top:14px;">
+    <div class="row">
+      <div class="field">
+        <label>Search</label>
+        <input type="text" name="q" value="{{ q }}" placeholder="title / body" />
+      </div>
+      <button class="btn btnPrimary" style="width:auto; padding:10px 14px;" type="submit">Apply</button>
+    </div>
+  </form>
+
+  <div style="margin-top:16px; overflow:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Audience</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in rows %}
+          <tr>
+            <td>#{{ a.announcement_id }}</td>
+            <td>
+              <div style="font-weight:900;">{{ a.title }}</div>
+              <div class="note" style="max-width:520px;">{{ a.body }}</div>
+            </td>
+            <td><span class="pill">{{ a.audience }}</span></td>
+            <td>
+              {% if a.is_active %}
+                <span class="pill">Active</span>
+              {% else %}
+                <span class="pill" style="opacity:.7;">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="font-weight:900;">{{ a.created_at|date:"M d, Y" }}</div>
+              <div class="note">{{ a.created_at|time:"g:i A" }}</div>
+              <div class="note">By: {{ a.created_by.username|default:"—" }}</div>
+            </td>
+            <td style="min-width:160px;">
+              <a href="{% url 'admin_announcement_edit' a.announcement_id %}" style="text-decoration:none;">
+                <button class="btn" type="button" style="width:100%; padding:10px 14px;">Edit</button>
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" style="color:var(--muted);">No announcements found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Join Pool | CommuteX{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:18px;">
+    <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 6px;">Join Pool</h2>
+        <p style="margin:0; color:var(--muted); font-size:14px;">
+          Available pools (once matched, it disappears from this list).
+        </p>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'carpool_home' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px;">Back</button>
+        </a>
+        <a href="{% url 'landing' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px;">Home</button>
+        </a>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));">
+
+      {% for p in pools %}
+        <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px;">
+          <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
+            <div>
+              <div style="font-weight:900; color:var(--primary); margin-bottom:4px;">
+                {{ p.route_name|default:"Route" }}
+              </div>
+              <div style="color:var(--muted); font-size:13px;">
+                Car Pool • {{ p.vehicle_type|default:"Vehicle" }}
+              </div>
+            </div>
+
+            <div style="text-align:right;">
+              <div style="font-weight:900;">৳ {{ p.cost|default:"0" }}</div>
+              <div style="color:var(--muted); font-size:12px;">per trip</div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px; display:grid; gap:6px; font-size:14px;">
+            <div><b>From:</b> {{ p.start_location|default:"—" }}</div>
+            <div><b>To:</b> {{ p.end_location|default:"—" }}</div>
+            <div><b>Pickup:</b> {{ p.pickup|default:"—" }}</div>
+            <div><b>Drop-off:</b> {{ p.dropoff|default:"—" }}</div>
+            <div><b>Time:</b> {{ p.available_time|default:"—" }}</div>
+          </div>
+
+          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="{% url 'carpool_creator_profile' p.service_id %}" style="text-decoration:none;">
+              <button class="btn" style="width:auto; padding:10px 14px; background:#fff; color:var(--primary); border:1px solid var(--border);">
+                View profile
+              </button>
+            </a>
+
+            <form method="post" action="{% url 'carpool_join_confirm' p.service_id %}" style="margin:0;">
+              {% csrf_token %}
+              <button class="btn" type="submit" style="width:auto; padding:10px 14px;">
+                Join this pool
+              </button>
+            </form>
+          </div>
+        </div>
+
+      {% empty %}
+        <div style="padding:14px; border:1px dashed var(--border); border-radius:12px; color:var(--muted);">
+          No available pools right now. Try again later or create a new pool.
+        </div>
+      {% endfor %}
+
+    </div>
+  </div>
+{% endblock %}

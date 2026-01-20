@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Public Transport | CommuteX{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:18px;">
+    <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 6px;">Public Transport</h2>
+        <p style="margin:0; color:var(--muted); font-size:14px;">Choose a public transport option to continue.</p>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'landing' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px; background:#fff; color:var(--primary); border:1px solid var(--border);">Home</button>
+        </a>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));">
+
+      <a href="{% url 'public_bus_list' %}" style="text-decoration:none;">
+        <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px; transition:transform .15s ease, box-shadow .15s ease;"
+             onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 24px rgba(11,75,149,.12)';"
+             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+          <div style="font-weight:900; color:var(--primary); margin-bottom:8px; font-size:18px;">Public Bus</div>
+          <div style="color:var(--muted); font-size:14px; line-height:1.4;">View demo public bus routes operating through Badda.</div>
+        </div>
+      </a>
+
+      <a href="{% url 'public_metro_list' %}" style="text-decoration:none;">
+        <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px; transition:transform .15s ease, box-shadow .15s ease;"
+             onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 24px rgba(11,75,149,.12)';"
+             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+          <div style="font-weight:900; color:var(--primary); margin-bottom:8px; font-size:18px;">Metro Rail</div>
+          <div style="color:var(--muted); font-size:14px; line-height:1.4;">Explore demo Dhaka Metro Rail (Line-6) routes & stations.</div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+{% endblock %}

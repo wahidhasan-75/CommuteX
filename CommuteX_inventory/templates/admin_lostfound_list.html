@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Admin | Lost & Found | CommuteX{% endblock %}
+
+{% block content %}
+<style>
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:end;}
+  .field label{display:block; font-size:13px; margin:0 0 6px; color:var(--muted);}
+  .field input,.field select,.field textarea{padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;}
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  th,td{padding:10px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+  th{font-size:12px; color:var(--muted); letter-spacing:.04em; text-transform:uppercase;}
+  .badge{display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:900; border:1px solid rgba(11,75,149,.18); color:var(--primary); background:rgba(11,75,149,.06);}
+  .note{color:var(--muted); font-size:12px;}
+</style>
+
+<div class="card" style="padding:18px;">
+  <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 6px;">Manage Lost &amp; Found</h2>
+      <p style="margin:0; color:var(--muted); font-size:14px;">View reports and follow up via direct user notifications.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'admin_dashboard' %}" style="text-decoration:none;">
+        <button class="btn" style="width:auto; padding:10px 14px; background:#fff; color:var(--primary); border:1px solid var(--border);">Dashboard</button>
+      </a>
+    </div>
+  </div>
+
+  <form method="get" style="margin-top:14px;">
+    <div class="row">
+      <div class="field">
+        <label>Service</label>
+        <select name="service_id">
+          <option value="">All</option>
+          {% for sid, name in services %}
+            <option value="{{ sid }}" {% if service_id == sid|stringformat:"s" %}selected{% endif %}>{{ name }} (#{{ sid }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Type</label>
+        <select name="kind">
+          <option value="">All</option>
+          <option value="LOST" {% if kind == "LOST" %}selected{% endif %}>Lost</option>
+          <option value="FOUND" {% if kind == "FOUND" %}selected{% endif %}>Found</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Search</label>
+        <input type="text" name="q" value="{{ q }}" placeholder="item / reporter / contact" style="min-width:280px;" />
+      </div>
+
+      <button class="btn btnPrimary" style="width:auto; padding:10px 14px;" type="submit">Apply</button>
+    </div>
+  </form>
+
+  <div style="margin-top:16px; overflow:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Service</th>
+          <th>Item</th>
+          <th>Type</th>
+          <th>Reporter</th>
+          <th>Date</th>
+          <th>Notify</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lf in rows %}
+          <tr>
+            <td>#{{ lf.item_id }}</td>
+            <td>
+              <div style="font-weight:900;">{{ lf.service_id.route_name|default:"—" }}</div>
+              <div class="note">{{ lf.service_id.service_type|default:"" }}</div>
+            </td>
+            <td>
+              <div style="font-weight:900;">{{ lf.item_name }}</div>
+              <div class="note" style="max-width:360px;">{{ lf.item_details }}</div>
+              <div class="note">Location: {{ lf.location_reported }}</div>
+            </td>
+            <td>
+              {% if lf.lost == "YES" %}
+                <span class="badge">Lost</span>
+              {% else %}
+                <span class="badge">Found</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="font-weight:900;">{{ lf.reporter_name }}</div>
+              <div class="note">{{ lf.reporter_contact }}</div>
+            </td>
+            <td>{{ lf.date_reported }}</td>
+            <td style="min-width:260px;">
+              <form method="post" action="{% url 'admin_lostfound_notify' lf.item_id %}">
+                {% csrf_token %}
+                <textarea name="message" rows="2" placeholder="Write a short follow-up..." style="width:100%;"></textarea>
+                <button class="btn" style="width:100%; margin-top:6px; padding:10px 14px;">Send</button>
+              </form>
+              <div class="note" style="margin-top:6px;">Notification is sent only if reporter phone matches a user account.</div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" style="color:var(--muted);">No lost &amp; found reports found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

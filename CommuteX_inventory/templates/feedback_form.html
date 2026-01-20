@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Give Feedback | CommuteX{% endblock %}
+
+{% block content %}
+<style>
+  .field{margin-top:14px;}
+  .label{display:block; font-weight:900; margin-bottom:6px;}
+  .input, textarea{
+    width:100%;
+    padding:12px 12px;
+    border:1px solid var(--border);
+    border-radius:14px;
+    background:#fff;
+    font-size:14px;
+  }
+  .hint{color:var(--muted); font-size:13px; margin-top:6px;}
+  .err{color:#b91c1c; font-weight:800; margin-top:6px;}
+
+  /* Star rating */
+  .stars{display:inline-flex; flex-direction:row-reverse; gap:6px;}
+  .stars input{display:none;}
+  .stars label{
+    cursor:pointer;
+    font-size:22px;
+    line-height:1;
+    color:rgba(15,23,42,.22);
+    transition:transform .08s ease, color .08s ease;
+  }
+  .stars label:hover{transform:translateY(-1px);}
+  .stars input:checked ~ label,
+  .stars label:hover,
+  .stars label:hover ~ label{color:rgba(11,75,149,.95);}
+
+  /* Category chips */
+  .chips{display:flex; flex-wrap:wrap; gap:10px;}
+  .chips input{display:none;}
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 12px;
+    border:1px solid var(--border);
+    border-radius:999px;
+    background:#fff;
+    cursor:pointer;
+    font-weight:800;
+    font-size:13px;
+  }
+  .chips input:checked + .chip{
+    border-color:rgba(11,75,149,.35);
+    background:rgba(11,75,149,.06);
+    box-shadow: 0 10px 24px rgba(11,75,149,.12);
+  }
+</style>
+
+<div class="card" style="padding:18px;">
+  <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 6px;">Give Feedback</h2>
+      <p style="margin:0; color:var(--muted); font-size:14px;">Share your experience for this completed service ({{ service_kind }}).</p>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'feedback_page' %}" style="text-decoration:none;">
+        <button class="btn" style="width:auto; padding:10px 14px;">Back</button>
+      </a>
+    </div>
+  </div>
+
+  <div style="margin-top:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));">
+    <div class="card" style="box-shadow:none;">
+      <div style="font-weight:900; color:var(--primary);">{{ service.route_name }}</div>
+      <div style="margin-top:6px; color:var(--muted); font-size:13px;">{{ service.start_location }} → {{ service.end_location }}</div>
+      <div style="margin-top:10px; display:grid; gap:6px; font-size:14px;">
+        <div><span style="color:var(--muted);">Pickup:</span> {{ service.pickup|default:"—" }}</div>
+        <div><span style="color:var(--muted);">Drop-off:</span> {{ service.dropoff|default:"—" }}</div>
+        <div><span style="color:var(--muted);">Vehicle:</span> {{ service.vehicle_type|default:"—" }}</div>
+        <div><span style="color:var(--muted);">Time:</span> {{ service.available_time|default:"—" }}</div>
+      </div>
+      <div class="hint" style="margin-top:12px;">Your feedback is linked to this service only.</div>
+    </div>
+
+    <div class="card" style="box-shadow:none;">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="field">
+          <span class="label">Rating</span>
+          <div class="stars" aria-label="Rating">
+            {# Render stars: row-reverse highlights correctly with sibling selector #}
+            {% for radio in form.ratings %}
+              {{ radio.tag }}
+              <label for="{{ radio.id_for_label }}" title="{{ radio.choice_label }}">★</label>
+            {% endfor %}
+          </div>
+          {% if form.ratings.errors %}
+            <div class="err">{{ form.ratings.errors|striptags }}</div>
+          {% endif %}
+          <div class="hint">Tap a star to rate your trip.</div>
+        </div>
+
+        <div class="field">
+          <span class="label">What best describes your experience? (choose all that apply)</span>
+          <div class="chips">
+            {% for cb in form.category %}
+              {{ cb.tag }}
+              <label class="chip" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label>
+            {% endfor %}
+          </div>
+          {% if form.category.errors %}
+            <div class="err">{{ form.category.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label class="label" for="{{ form.comment.id_for_label }}">Comment (optional)</label>
+          {{ form.comment }}
+          {% if form.comment.errors %}
+            <div class="err">{{ form.comment.errors|striptags }}</div>
+          {% endif %}
+          <div class="hint">Keep it specific (what worked well / what should improve).</div>
+        </div>
+
+        <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+          <button class="btn btnPrimary" type="submit" style="width:auto; padding:10px 14px;">Submit feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

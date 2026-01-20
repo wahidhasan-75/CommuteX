@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | CommuteX{% endblock %}
+
+{% block content %}
+<style>
+  .grid{display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));}
+  .kpi{background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px;}
+  .kpi .label{color:var(--muted); font-size:13px;}
+  .kpi .n{font-size:28px; font-weight:900; margin:6px 0;}
+  .kpi .sub{color:var(--muted); font-size:12px;}
+  .kpi a{display:inline-block; margin-top:10px; font-weight:900; color:var(--primary); text-decoration:none;}
+  .kpi a:hover{text-decoration:underline;}
+</style>
+
+<div class="card" style="padding:18px;">
+  <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 6px;">Admin Dashboard</h2>
+      <p style="margin:0; color:var(--muted); font-size:14px;">Monitor and manage platform activity.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'landing' %}" style="text-decoration:none;">
+        <button class="btn" style="width:auto; padding:10px 14px; background:#fff; color:var(--primary); border:1px solid var(--border);">Home</button>
+      </a>
+    </div>
+  </div>
+
+  <div style="margin-top:16px;" class="grid">
+    <div class="kpi">
+      <div class="label">Feedback</div>
+      <div class="n">{{ fb_total }}</div>
+      <div class="sub">Pending: {{ fb_pending }} • Under Review: {{ fb_under }}</div>
+      <a href="{% url 'admin_feedback_list' %}">Manage feedback →</a>
+    </div>
+
+    <div class="kpi">
+      <div class="label">Lost &amp; Found</div>
+      <div class="n">{{ lf_total }}</div>
+      <div class="sub">View reports and follow up via notifications</div>
+      <a href="{% url 'admin_lostfound_list' %}">Manage lost &amp; found →</a>
+    </div>
+
+    <div class="kpi">
+      <div class="label">Incidents</div>
+      <div class="n">{{ inc_total }}</div>
+      <div class="sub">Review incident reports and notify users</div>
+      <a href="{% url 'admin_incident_list' %}">Manage incidents →</a>
+    </div>
+
+    <div class="kpi">
+      <div class="label">Drivers</div>
+      <div class="n">—</div>
+      <div class="sub">Update availability and service assignments</div>
+      <a href="{% url 'admin_driver_list' %}">Manage drivers →</a>
+    </div>
+
+    <div class="kpi">
+      <div class="label">Announcements</div>
+      <div class="n">{{ ann_active }}</div>
+      <div class="sub">Active announcements visible to users</div>
+      <a href="{% url 'admin_announcement_list' %}">Manage announcements →</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

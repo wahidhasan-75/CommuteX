@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}BRACU Transport | CommuteX{% endblock %}
+
+{% block content %}
+<style>
+  .tHero{padding:14px 0 6px;}
+  .tHero h1{margin:0 0 6px;}
+  .tHero p{margin:0; color:var(--muted)}
+  .tGrid{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); margin-top:14px;}
+  .tCard{
+    display:block; text-decoration:none; color:inherit;
+    background:#fff; border:1px solid var(--border); border-radius:14px;
+    padding:14px; transition:.15s ease;
+  }
+  .tCard:hover{transform:translateY(-2px); box-shadow:var(--shadow); border-color:rgba(11,75,149,.25);}
+  .tTitle{font-weight:900; color:var(--primary); margin:0 0 6px;}
+  .tDesc{color:var(--muted); font-size:14px; margin:0;}
+</style>
+
+<div class="tHero">
+  <h1>BRACU Transport Service</h1>
+  <p>Select a section to continue.</p>
+</div>
+
+<div class="tGrid">
+  <a class="tCard" href="{% url 'booking' %}">
+    <div class="tTitle">Booking</div>
+    <p class="tDesc">Book seats for BRACU transport services.</p>
+  </a>
+
+  <a class="tCard" href="{% url 'driver_info' %}">
+    <div class="tTitle">Driver Information</div>
+    <p class="tDesc">View driver list, phone numbers & schedules.</p>
+  </a>
+
+  <a class="tCard" href="{% url 'lost_found' %}">
+    <div class="tTitle">Lost &amp; Found</div>
+    <p class="tDesc">Report lost items or found items in transport.</p>
+  </a>
+
+  <a class="tCard" href="{% url 'incident' %}">
+    <div class="tTitle">Reported Incident</div>
+    <p class="tDesc">Report incidents and view recent reports.</p>
+  </a>
+</div>
+{% endblock %}

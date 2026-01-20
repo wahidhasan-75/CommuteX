@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 6px;">User Profile</h2>
+        <p style="margin:0; color:var(--muted); font-size:14px;">
+          Your account information.
+        </p>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'landing' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px;">Home</button>
+        </a>
+      </div>
+    </div>
+
+    {% if not profile_user %}
+      <div style="margin-top:16px; padding:12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+        <b style="color:var(--primary);">Profile not found</b>
+        <div style="color:var(--muted); font-size:14px; margin-top:6px;">
+          Your account is logged in, but no CommuteUser record is linked yet.
+        </div>
+      </div>
+    {% else %}
+      <div style="margin-top:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));">
+        <div class="card" style="box-shadow:none;">
+          <div style="font-weight:900; color:var(--primary); margin-bottom:8px;">Basic</div>
+          <div style="display:grid; gap:8px; font-size:14px;">
+            <div><b>Name:</b> {{ profile_user.name|default:"—" }}</div>
+            <div><b>Student ID:</b> {{ profile_user.user_id|default:"—" }}</div>
+            <div><b>Email:</b> {{ profile_user.email|default:user.email|default:"—" }}</div>
+            <div><b>Phone:</b> {{ profile_user.phone|default:"—" }}</div>
+            <div><b>Gender:</b> {{ profile_user.gender|default:"—" }}</div>
+            <div><b>Date of birth:</b> {{ profile_user.date_of_birth|default:"—" }}</div>
+          </div>
+        </div>
+
+        <div class="card" style="box-shadow:none;">
+          <div style="font-weight:900; color:var(--primary); margin-bottom:8px;">Address</div>
+          <div style="display:grid; gap:8px; font-size:14px;">
+            <div><b>Street:</b> {{ profile_user.street|default:"—" }}</div>
+            <div><b>Area:</b> {{ profile_user.area|default:"—" }}</div>
+            <div><b>City:</b> {{ profile_user.city|default:"—" }}</div>
+          </div>
+        </div>
+
+        <div class="card" style="box-shadow:none;">
+          <div style="font-weight:900; color:var(--primary); margin-bottom:8px;">Status</div>
+          <div style="display:grid; gap:8px; font-size:14px;">
+            <div><b>Verification:</b> {{ profile_user.verification_status|default:"—" }}</div>
+            <div><b>Admin:</b> {% if profile_user.is_admin %}Yes{% else %}No{% endif %}</div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

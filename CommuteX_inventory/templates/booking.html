@@ -1,0 +1,596 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Seat Booking | BRACU Transport</title>
+  <style>
+    :root{
+      --primary:#0B4B95;
+      --muted:#6b7280;
+      --border:rgba(11,75,149,.18);
+      --bg:#f6f9ff;
+      --card:#ffffff;
+      --shadow:0 12px 30px rgba(2,12,27,.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      background: radial-gradient(1200px 500px at 15% 10%, rgba(11,75,149,.12), transparent 60%),
+                  radial-gradient(1000px 500px at 85% 0%, rgba(11,75,149,.10), transparent 55%),
+                  var(--bg);
+      color:#0f172a;
+    }
+    .wrap{max-width:1100px; margin:28px auto; padding:0 18px;}
+    .top{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .title h1{margin:0; font-size:22px}
+    .title p{margin:6px 0 0; color:var(--muted); font-size:14px}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.86));
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow:var(--shadow);
+      padding:16px;
+      backdrop-filter: blur(8px);
+    }
+    .grid{display:grid; grid-template-columns: 1.1fr .9fr; gap:14px;}
+    @media(max-width:950px){ .grid{grid-template-columns:1fr;} }
+
+    label{display:block; font-size:13px; color:#0f172a; margin:10px 0 6px; font-weight:700}
+    select,input{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fff;
+      outline:none;
+    }
+    select:focus,input:focus{border-color:rgba(11,75,149,.55); box-shadow:0 0 0 3px rgba(11,75,149,.12);}
+    .row{display:grid; grid-template-columns: 1.2fr 1fr 1fr; gap:10px;}
+    @media(max-width:700px){ .row{grid-template-columns:1fr;} }
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:10px 14px;
+      border-radius:12px;
+      border:1px solid rgba(11,75,149,.25);
+      background:var(--primary);
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+      transition: transform .08s ease, filter .15s ease;
+      user-select:none;
+    }
+    .btn:hover{filter:brightness(1.03)}
+    .btn:active{transform:scale(.98)}
+    .btn-ghost{
+      background:#fff; color:var(--primary);
+      border:1px solid var(--border);
+      font-weight:800;
+    }
+
+    .seat-area{display:grid; gap:12px;}
+    .seatLegend{display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:13px; color:var(--muted);}
+    .dot{width:12px; height:12px; border-radius:4px; display:inline-block; margin-right:6px; border:1px solid rgba(0,0,0,.08)}
+    .d-avail{background:#fff}
+    .d-sel{background:rgba(11,75,149,.15); border-color:rgba(11,75,149,.35)}
+    .d-book{background:rgba(239,68,68,.15); border-color:rgba(239,68,68,.35)}
+    .bus{
+      border:1px dashed var(--border);
+      border-radius:16px;
+      padding:14px;
+      background:rgba(255,255,255,.75);
+    }
+    .busFront{
+      display:flex; justify-content:center;
+      margin:-2px 0 10px;
+      font-size:12px; letter-spacing:.12em;
+      color:var(--muted);
+      text-transform:uppercase;
+    }
+    .busRow{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:18px;
+      margin:10px 0;
+    }
+    .side{display:flex; gap:10px;}
+    .aisle{
+      width:44px;
+      height:44px;
+      border-left:2px solid rgba(11,75,149,.08);
+      border-right:2px solid rgba(11,75,149,.08);
+      border-radius:12px;
+      background:linear-gradient(180deg, rgba(11,75,149,.04), transparent);
+    }
+    @media(max-width:420px){
+      .busRow{gap:12px;}
+      .aisle{width:30px; height:44px;}
+      .side{gap:8px;}
+    }
+
+    .seat{
+      width:54px;
+      height:44px;
+      padding:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:#fff;
+      font-weight:900;
+      cursor:pointer;
+      text-align:center;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+    }
+    .seat:hover{transform: translateY(-1px);}{transform: translateY(-1px);}
+    .seat.selected{
+      background:rgba(11,75,149,.12);
+      border-color:rgba(11,75,149,.45);
+      color:var(--primary);
+    }
+    .seat.booked{
+      background:rgba(239,68,68,.12);
+      border-color:rgba(239,68,68,.45);
+      color:#b91c1c;
+      cursor:not-allowed;
+      opacity:.9;
+    }
+    .seat.locked{
+      background:rgba(15,23,42,.05);
+      border-color:rgba(15,23,42,.12);
+      color:rgba(15,23,42,.55);
+      cursor:not-allowed;
+      opacity:.95;
+    }
+
+    .muted{color:var(--muted)}
+    .msg{padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:#fff;}
+    .msg.err{border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.06); color:#991b1b;}
+    .msg.ok{border-color:rgba(34,197,94,.35); background:rgba(34,197,94,.08); color:#14532d;}
+    .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center;}
+    .small{font-size:13px}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px; border:1px dashed var(--border);
+      border-radius:999px; background:#fff; color:var(--muted); font-size:13px;
+    }
+
+    /* Driver info modal */
+    .modalOverlay{
+      position:fixed; inset:0;
+      background:rgba(15,23,42,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:50;
+    }
+    .modalOverlay.open{display:flex;}
+    .modal{
+      width:min(980px, 100%);
+      max-height:min(78vh, 720px);
+      overflow:auto;
+      background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.86));
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow:0 18px 50px rgba(2,12,27,.22);
+      padding:16px;
+      backdrop-filter: blur(10px);
+    }
+    .modalHeader{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .modalHeader h3{margin:0 0 6px;}
+    .modalHeader p{margin:0; color:var(--muted); font-size:14px;}
+    table{width:100%; border-collapse:collapse;}
+    th,td{padding:10px 8px; border-bottom:1px solid var(--border); text-align:left; font-size:14px; vertical-align:top;}
+    th{color:var(--muted); font-weight:900;}
+    .nowrap{white-space:nowrap;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="title">
+        <h1>Seat Reservation (BRACU Bus)</h1>
+        <p>Pick a service, date & time → see available seats → confirm booking.</p>
+      </div>
+      <a class="btn btn-ghost" href="{% url 'landing' %}" style="text-decoration:none;">Home</a>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: Filters -->
+      <div class="card">
+        <h3 style="margin:0 0 6px;">Search Bus Schedule</h3>
+        <p class="muted" style="margin:0 0 10px; font-size:14px;">Only services with <b>service_type = bracu_transport</b> will show.</p>
+
+        <div class="row">
+          <div>
+            <label>Service / Route</label>
+            <select id="service_id">
+              <option value="">Select route…</option>
+              {% for s in services %}
+                <option value="{{ s.service_id }}" {% if service_id|stringformat:"s" == s.service_id|stringformat:"s" %}selected{% endif %}>
+                  {{ s.route_name }} ({{ s.start_location }} → {{ s.end_location }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label>Date</label>
+            <input id="date" type="date" value="{{ date }}" min="{{ min_date }}">
+          </div>
+
+          <div>
+            <label>Time</label>
+            <select id="time">
+              <option value="">Select time…</option>
+              {% for val,label in allowed_times %}
+                <option value="{{ val }}" {% if time == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="checkBtn" type="button">Check Availability</button>
+          <span class="pill" id="selectedPill">Selected seat: <b id="selectedSeatText">—</b></span>
+        </div>
+
+        <div id="msgBox" style="margin-top:12px;"></div>
+{% if active_booking %}
+  <div class="msg err" style="margin-top:12px;">
+    <b>Active booking detected.</b><br/>
+    Seat <b>{{ active_booking.seat_no }}</b> • {{ active_booking.date }} • {{ active_booking.time|time:"h:i A" }}
+    <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-ghost" href="{% url 'booking_ticket' active_booking.booking_id %}" style="text-decoration:none;">View Ticket</a>
+    </div>
+    <div class="muted small" style="margin-top:8px;">You can book another seat after this booking is cancelled or expires.</div>
+  </div>
+{% endif %}
+        <p class="muted small" style="margin:12px 0 0;">
+          Tip: First click <b>Check Availability</b>, then select a seat.
+        </p>
+      </div>
+
+      <!-- RIGHT: Seat map + Book -->
+      <div class="card seat-area">
+        <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div>
+            <h3 style="margin:0 0 6px;">Seat Map</h3>
+            <div class="seatLegend">
+              <span><span class="dot d-avail"></span>Available</span>
+              <span><span class="dot d-sel"></span>Selected</span>
+              <span><span class="dot d-book"></span>Booked</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-ghost" id="driverBtn" type="button">Driver Information</button>
+            <button class="btn btn-ghost" id="clearBtn" type="button">Clear selection</button>
+          </div>
+        </div>
+
+        <div class="bus" id="seatGrid">
+          <div class="busFront">Front</div>
+          {% for r in seat_rows %}
+            <div class="busRow">
+              <div class="side">
+                {% for seat in r.left %}
+                  <button
+                    type="button"
+                    class="seat {% if seat in booked_seats %}booked{% endif %}"
+                    data-seat="{{ seat }}"
+                    {% if seat in booked_seats %}disabled{% endif %}
+                  >{{ seat }}</button>
+                {% endfor %}
+              </div>
+
+              <div class="aisle" aria-hidden="true"></div>
+
+              <div class="side">
+                {% for seat in r.right %}
+                  <button
+                    type="button"
+                    class="seat {% if seat in booked_seats %}booked{% endif %}"
+                    data-seat="{{ seat }}"
+                    {% if seat in booked_seats %}disabled{% endif %}
+                  >{{ seat }}</button>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="bookBtn" type="button">Confirm Booking</button>
+          <span class="muted small" id="noteText">Seat will be saved as <b>Confirmed</b>.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Driver info modal (view-only) -->
+  <div class="modalOverlay" id="driverModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <div class="modalHeader">
+        <div>
+          <h3>BRACU Transport Driver Information</h3>
+          <p>Driver list, phone numbers, schedules, and assigned services.</p>
+        </div>
+        <button class="btn btn-ghost" id="driverCloseBtn" type="button">Close</button>
+      </div>
+
+      {% if drivers %}
+        <table>
+          <thead>
+            <tr>
+              <th>Driver Name</th>
+              <th class="nowrap">License No.</th>
+              <th class="nowrap">Phone</th>
+              <th>Schedule</th>
+              <th>Related Service</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in drivers %}
+              <tr>
+                <td>{{ d.name }}</td>
+                <td class="nowrap">{{ d.license_no }}</td>
+                <td class="nowrap">{{ d.phone }}</td>
+                <td>{{ d.schedule }}</td>
+                <td>
+                  {{ d.service.route_name }}
+                  <span class="muted" style="font-size:13px;">(ID: {{ d.service.service_id }})</span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="msg" style="margin-top:6px;">
+          <b>No driver records found.</b>
+          <div class="muted small" style="margin-top:6px;">Please ensure the driver table is populated in the database.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+<script>
+  const seatGrid = document.getElementById("seatGrid");
+  const selectedSeatText = document.getElementById("selectedSeatText");
+  const msgBox = document.getElementById("msgBox");
+
+  const serviceEl = document.getElementById("service_id");
+  const dateEl = document.getElementById("date");
+  const timeEl = document.getElementById("time");
+
+  const checkBtn = document.getElementById("checkBtn");
+  const bookBtn = document.getElementById("bookBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const driverBtn = document.getElementById("driverBtn");
+  const driverModal = document.getElementById("driverModal");
+  const driverCloseBtn = document.getElementById("driverCloseBtn");
+
+  let selectedSeat = null;
+  const ACTIVE_BOOKING_ID = {% if active_booking %}{{ active_booking.booking_id }}{% else %}null{% endif %};
+
+  // Server time (Asia/Dhaka) for consistent validation.
+  const MIN_DATE = "{{ min_date }}";
+  const SERVER_NOW_HHMM = "{{ server_now_hhmm }}";
+
+  function isPastSelection(d, t){
+    if(!d || !t) return false;
+    if(d < MIN_DATE) return true;
+    if(d === MIN_DATE && t <= SERVER_NOW_HHMM) return true;
+    return false;
+  }
+
+  function refreshTimeOptions(){
+    const d = dateEl.value;
+    const now = SERVER_NOW_HHMM;
+    Array.from(timeEl.options).forEach(opt => {
+      if(!opt.value) return; // placeholder
+      opt.disabled = (d === MIN_DATE && opt.value <= now);
+    });
+  }
+
+  // Ensure the date cannot be set before today (on modern browsers).
+  if(MIN_DATE){ dateEl.min = MIN_DATE; }
+  refreshTimeOptions();
+  dateEl.addEventListener("change", refreshTimeOptions);
+
+  function showMsg(type, text){
+    msgBox.innerHTML = `<div class="msg ${type}">${text}</div>`;
+  }
+
+  function clearSelection(){
+    selectedSeat = null;
+    selectedSeatText.textContent = "—";
+    document.querySelectorAll(".seat.selected").forEach(b => b.classList.remove("selected"));
+  }
+
+  function setBookedSeats(bookedSeats){
+    // Reset all seats to available (except keep selection cleared)
+    clearSelection();
+
+    document.querySelectorAll(".seat").forEach(btn => {
+      btn.classList.remove("booked");
+      btn.disabled = false;
+    });
+
+    // Apply booked
+    bookedSeats.forEach(seat => {
+      const btn = document.querySelector(`.seat[data-seat="${seat}"]`);
+      if(btn){
+        btn.classList.add("booked");
+        btn.disabled = true;
+      }
+    });
+  }
+
+  if(ACTIVE_BOOKING_ID !== null){
+    // lock booking UI if user already has an active booking
+    bookBtn.disabled = true;
+    document.querySelectorAll(".seat").forEach(b => { b.disabled = true; b.classList.add("locked"); });
+  }
+
+  seatGrid.addEventListener("click", (e) => {
+    const btn = e.target.closest(".seat");
+    if(!btn) return;
+    if(btn.classList.contains("booked")) return;
+
+    document.querySelectorAll(".seat.selected").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    selectedSeat = btn.dataset.seat;
+    selectedSeatText.textContent = selectedSeat;
+  });
+
+  clearBtn.addEventListener("click", () => {
+    clearSelection();
+    showMsg("", "Selection cleared.");
+  });
+
+  checkBtn.addEventListener("click", async () => {
+    const service_id = serviceEl.value;
+    const date = dateEl.value;
+    const time = timeEl.value;
+
+    if(!service_id || !date || !time){
+      showMsg("err", "Please select Service, Date and Time first.");
+      return;
+    }
+
+    // Client-side guard (server will validate again)
+    if(date < MIN_DATE){
+      showMsg("err", "You cannot book a ticket for a past date.");
+      return;
+    }
+    if(date === MIN_DATE && time <= SERVER_NOW_HHMM){
+      showMsg("err", "This time has already passed. You cannot book a ticket for a past time.");
+      return;
+    }
+
+    showMsg("", "Checking availability…");
+
+    try{
+      const url = `{% url 'booked_seats_api' %}?service_id=${encodeURIComponent(service_id)}&date=${encodeURIComponent(date)}&time=${encodeURIComponent(time)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if(!data.ok){
+        showMsg("err", data.error || "Failed to load seats.");
+        return;
+      }
+
+      setBookedSeats(data.booked_seats || []);
+      showMsg("ok", "Availability updated. Now select a seat.");
+    }catch(err){
+      showMsg("err", "Network error while checking seats.");
+    }
+  });
+
+  function getCookie(name){
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if(parts.length === 2) return parts.pop().split(";").shift();
+  }
+
+  bookBtn.addEventListener("click", async () => {
+    const service_id = serviceEl.value;
+    const date = dateEl.value;
+    const time = timeEl.value;
+
+    if(!service_id || !date || !time){
+      showMsg("err", "Select Service, Date and Time first.");
+      return;
+    }
+
+    // Client-side guard (server will enforce too)
+    if(isPastSelection(date, time)){
+      if(date < MIN_DATE){
+        showMsg("err", "You cannot book a ticket for a past date.");
+      } else {
+        showMsg("err", "This time has already passed. You cannot book a ticket for a past time.");
+      }
+      return;
+    }
+
+    if(!selectedSeat){
+      showMsg("err", "Please select a seat from the seat map.");
+      return;
+    }
+
+    showMsg("", "Booking…");
+
+    try{
+      const res = await fetch("{% url 'create_booking' %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "X-CSRFToken": getCookie("csrftoken"),
+        },
+        body: new URLSearchParams({
+          service_id,
+          date,
+          time,
+          seat_no: selectedSeat,
+        })
+      });
+
+      const data = await res.json();
+
+      if(!data.ok){
+        const link = data.redirect_url ? ` <a href="${data.redirect_url}" style="text-decoration:underline; font-weight:900;">View ticket</a>` : "";
+        showMsg("err", (data.error || "Booking failed.") + link);
+        return;
+      }
+
+      showMsg("ok", `✅ ${data.message}`);
+      // Redirect to ticket page
+      if(data.redirect_url){ window.location.href = data.redirect_url; return; }
+      // Fallback: refresh availability
+      checkBtn.click();
+    }catch(err){
+      showMsg("err", "Network error while booking.");
+    }
+  });
+
+  // Driver info modal toggle (view-only)
+  function openDriverModal(){
+    if(!driverModal) return;
+    driverModal.classList.add("open");
+    driverModal.setAttribute("aria-hidden", "false");
+  }
+  function closeDriverModal(){
+    if(!driverModal) return;
+    driverModal.classList.remove("open");
+    driverModal.setAttribute("aria-hidden", "true");
+  }
+
+  if(driverBtn){
+    driverBtn.addEventListener("click", openDriverModal);
+  }
+  if(driverCloseBtn){
+    driverCloseBtn.addEventListener("click", closeDriverModal);
+  }
+  if(driverModal){
+    driverModal.addEventListener("click", (e) => {
+      // click outside the modal card closes
+      if(e.target === driverModal){ closeDriverModal(); }
+    });
+  }
+  window.addEventListener("keydown", (e) => {
+    if(e.key === "Escape"){ closeDriverModal(); }
+  });
+</script>
+</body>
+</html>

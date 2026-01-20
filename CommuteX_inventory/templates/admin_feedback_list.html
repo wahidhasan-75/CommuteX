@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Admin | Feedback | CommuteX{% endblock %}
+
+{% block content %}
+<style>
+  .row{display:flex; gap:10px; flex-wrap:wrap;}
+  .field label{display:block; font-size:13px; margin:0 0 6px; color:var(--muted);}
+  .field input,.field select{padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;}
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  th,td{padding:10px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+  th{font-size:12px; color:var(--muted); letter-spacing:.04em; text-transform:uppercase;}
+  .badge{display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:900; border:1px solid rgba(11,75,149,.18); color:var(--primary); background:rgba(11,75,149,.06);}
+</style>
+
+<div class="card" style="padding:18px;">
+  <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 6px;">Manage Feedback</h2>
+      <p style="margin:0; color:var(--muted); font-size:14px;">View feedback and update status (no content edits).</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'admin_dashboard' %}" style="text-decoration:none;">
+        <button class="btn" style="width:auto; padding:10px 14px; background:#fff; color:var(--primary); border:1px solid var(--border);">Admin Home</button>
+      </a>
+    </div>
+  </div>
+
+  <form method="get" style="margin-top:14px;">
+    <div class="row" style="align-items:flex-end;">
+      <div class="field">
+        <label>Status</label>
+        <select name="status">
+          <option value="">All</option>
+          {% for s in status_choices %}
+            <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Search</label>
+        <input type="text" name="q" value="{{ q }}" placeholder="service / student / comment" style="min-width:280px;" />
+      </div>
+
+      <button class="btn btnPrimary" style="width:auto; padding:10px 14px;" type="submit">Apply</button>
+    </div>
+  </form>
+
+  <div style="margin-top:16px; overflow:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Service</th>
+          <th>Student</th>
+          <th>Rating</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fb in rows %}
+          <tr>
+            <td>#{{ fb.feedback_id }}</td>
+            <td>
+              <div style="font-weight:900;">{{ fb.service_id.route_name|default:"—" }}</div>
+              <div style="color:var(--muted); font-size:12px;">{{ fb.service_id.service_type|default:"" }}</div>
+            </td>
+            <td>
+              <div style="font-weight:900;">{{ fb.user.name|default:"—" }}</div>
+              <div style="color:var(--muted); font-size:12px;">{{ fb.user.user_id|default:"" }} • {{ fb.user.phone|default:"" }}</div>
+            </td>
+            <td><span class="badge">{{ fb.ratings }}/5</span></td>
+            <td><span class="badge">{{ fb.status }}</span></td>
+            <td>{{ fb.date }} {{ fb.time|time:"H:i" }}</td>
+            <td>
+              <a href="{% url 'admin_feedback_detail' fb.feedback_id %}" style="color:var(--primary); font-weight:900; text-decoration:none;">Open →</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" style="color:var(--muted);">No feedback found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

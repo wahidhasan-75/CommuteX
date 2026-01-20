@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback | CommuteX{% endblock %}
+
+{% block content %}
+  <style>
+    .actionStack{display:flex; flex-direction:column; gap:8px; width:170px;}
+    .actionStack .btn{width:100%;}
+    @media (max-width:520px){
+      .actionStack{width:100%;}
+    }
+  </style>
+  <div class="card" style="padding:18px;">
+    <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 6px;">Feedback</h2>
+        <p style="margin:0; color:var(--muted); font-size:14px;">Select a completed service to submit feedback.</p>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'landing' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px;">Home</button>
+        </a>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));">
+      {% if rows %}
+        {% for row in rows %}
+          {% with s=row.service fb=row.feedback %}
+          <div class="card" style="box-shadow:none;">
+            <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
+              <div>
+                <div style="font-weight:900; color:var(--primary);">{{ s.route_name }}</div>
+                <div style="margin-top:6px; color:var(--muted); font-size:13px;">
+                  {{ s.start_location }} → {{ s.end_location }}
+                </div>
+                <div style="margin-top:6px; font-size:13px;">
+                  <span style="color:var(--muted);">Pickup:</span> {{ s.pickup }}<br>
+                  <span style="color:var(--muted);">Drop-off:</span> {{ s.dropoff }}
+                </div>
+                <div style="margin-top:6px; font-size:13px;">
+                  <span style="color:var(--muted);">Time:</span> {{ s.available_time }}
+                </div>
+                <div style="margin-top:6px; font-size:13px;">
+                  <span style="color:var(--muted);">Service Type:</span> {{ s.service_type }}
+                </div>
+              </div>
+
+            </div>
+
+            <div style="margin-top:12px; display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; justify-content:space-between;">
+              <div style="font-size:13px; color:var(--muted);">
+                {% if fb %}
+                  Status: <span style="color:var(--text); font-weight:800;">{{ fb.status }}</span>
+                {% else %}
+                  Not submitted yet
+                {% endif %}
+              </div>
+
+              <div class="actionStack">
+                <a href="{% url 'incident_create' s.service_id %}" style="text-decoration:none;">
+                  <button class="btn" style="padding:10px 14px;">Report Incident</button>
+                </a>
+
+                {% if fb %}
+                  <a href="{% url 'feedback_detail' fb.feedback_id %}" style="text-decoration:none;">
+                    <button class="btn btnPrimary" style="padding:10px 14px;">View Feedback</button>
+                  </a>
+                {% else %}
+                  <a href="{% url 'feedback_create' s.service_id %}" style="text-decoration:none;">
+                    <button class="btn btnPrimary" style="padding:10px 14px;">Give Feedback</button>
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endwith %}
+        {% endfor %}
+      {% else %}
+        <div class="card" style="box-shadow:none; grid-column:1/-1;">
+          <div style="font-weight:900;">No completed services found</div>
+          <div style="margin-top:6px; color:var(--muted); font-size:14px;">You can submit feedback only after completing a BRACU Bus booking or a matched carpool.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

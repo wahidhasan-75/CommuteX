@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Announcements | CommuteX{% endblock %}
+
+{% block content %}
+<style>
+  .aGrid{display:grid; gap:12px;}
+  .aItem{background:#fff; border:1px solid var(--border); border-radius:14px; padding:12px;}
+  .aTop{display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap;}
+  .badge{display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:900; border:1px solid rgba(11,75,149,.18); color:var(--primary); background:rgba(11,75,149,.06);}
+  .field label{display:block; font-size:13px; margin:0 0 6px; color:var(--muted);}
+  .field select{width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;}
+  .btnSmall{width:auto; padding:10px 14px;}
+</style>
+
+<div class="card" style="padding:18px;">
+  <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 6px;">Announcements</h2>
+      <p style="margin:0; color:var(--muted); font-size:14px;">Official route & schedule updates published by admins.</p>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'landing' %}" style="text-decoration:none;">
+        <button class="btn btnSmall" style="background:#fff; color:var(--primary); border:1px solid var(--border);">Home</button>
+      </a>
+    </div>
+  </div>
+
+  <form method="get" style="margin-top:14px;">
+    <div style="display:grid; gap:10px; grid-template-columns: 1fr auto; align-items:end;">
+      <div class="field">
+        <label>Filter by</label>
+        <select name="audience">
+          {% for v,label in audience_options %}
+            <option value="{{ v }}" {% if audience == v %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btnPrimary btnSmall" type="submit">Apply</button>
+    </div>
+  </form>
+
+  <div style="margin-top:16px;" class="aGrid">
+    {% for a in announcements %}
+      <div class="aItem">
+        <div class="aTop">
+          <div>
+            <div style="font-weight:900; font-size:16px; color:var(--text);">{{ a.title }}</div>
+            <div style="margin-top:4px; color:var(--muted); font-size:12px;">
+              {{ a.created_at|date:"M d, Y" }} • {{ a.created_at|time:"h:i A" }}
+            </div>
+          </div>
+          <div class="badge">{{ a.audience }}</div>
+        </div>
+        <div style="margin-top:10px; color:var(--text); font-size:14px; line-height:1.5;">
+          {{ a.body }}
+        </div>
+      </div>
+    {% empty %}
+      <div style="padding:14px; border:1px dashed var(--border); border-radius:12px; color:var(--muted);">
+        No active announcements right now.
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

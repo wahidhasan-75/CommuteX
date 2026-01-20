@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block title %}Create Pool | CommuteX{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:18px;">
+    <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 6px;">Create Pool</h2>
+        <p style="margin:0; color:var(--muted); font-size:14px;">
+          Select a route (optional) and confirm your pool.
+        </p>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'carpool_home' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px;">Back</button>
+        </a>
+        <a href="{% url 'landing' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px;">Home</button>
+        </a>
+      </div>
+    </div>
+
+    <form method="post" style="margin-top:16px;">
+      {% csrf_token %}
+
+      <div style="display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));">
+
+        <!-- Route dropdown (optional) -->
+        <div style="grid-column:1/-1;">
+          <label style="display:block; font-size:14px; margin:8px 0 6px;">Route name (optional)</label>
+          <select id="route_select" name="route_service_id"
+                  style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+            <option value="">Select a route (optional)</option>
+
+            {% if route_presets %}
+              <optgroup label="Popular BRACU destinations">
+                {% for p in route_presets %}
+                  <option value="{{ p.key }}"
+                    data-start="{{ p.start_location|escape }}"
+                    data-end="{{ p.end_location|escape }}"
+                    data-pickup="{{ p.pickup|escape }}"
+                    data-dropoff="{{ p.dropoff|escape }}"
+                    data-stoppage="{{ p.stoppage|escape }}"
+                    data-times="{{ p.suggested_times|escape }}">
+                    {{ p.route_name }}
+                  </option>
+                {% endfor %}
+              </optgroup>
+            {% endif %}
+
+            {% if bracu_routes %}
+              <optgroup label="BRACU transport routes">
+                {% for r in bracu_routes %}
+                  <option value="{{ r.service_id }}"
+                    data-start="{{ r.start_location|escape }}"
+                    data-end="{{ r.end_location|escape }}"
+                    data-pickup="{{ r.pickup|escape }}"
+                    data-dropoff="{{ r.dropoff|escape }}"
+                    data-stoppage="{{ r.stoppage|escape }}"
+                    data-times="{{ r.available_time|escape }}">
+                    {{ r.route_name }}
+                  </option>
+                {% endfor %}
+              </optgroup>
+            {% endif %}
+          </select>
+          <div style="color:var(--muted); font-size:12px; margin-top:6px;">
+            Selecting a route will auto-fill Start/End and suggest practical stop names.
+          </div>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:14px; margin:8px 0 6px;">Start location</label>
+          <input id="start_location" name="start_location" type="text" placeholder="e.g., BRAC University" required
+                 style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+        </div>
+
+        <div>
+          <label style="display:block; font-size:14px; margin:8px 0 6px;">End location</label>
+          <input id="end_location" name="end_location" type="text" placeholder="e.g., Mohakhali" required
+                 style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+        </div>
+
+        <div>
+          <label style="display:block; font-size:14px; margin:8px 0 6px;">Preferred time</label>
+          <input id="time_input" name="available_time" type="text" list="time_suggestions" required
+                 placeholder="e.g., 08:30 AM"
+                 style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+          <datalist id="time_suggestions">
+            {% for t in all_times %}
+              <option value="{{ t }}"></option>
+            {% endfor %}
+          </datalist>
+          <div style="color:var(--muted); font-size:12px; margin-top:6px;">
+            Type any time you want (suggestions appear based on the selected route).
+          </div>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:14px; margin:8px 0 6px;">Vehicle type</label>
+          <select name="vehicle_type" required
+                  style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+            <option value="">Select</option>
+            <option value="Car">Car</option>
+            <option value="Microbus">Microbus</option>
+            <option value="CNG">CNG</option>
+            <option value="Bike">Bike</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:14px; margin:8px 0 6px;">Cost (BDT)</label>
+          <input name="cost" type="number" step="0.01" min="0" placeholder="e.g., 50.00" required
+                 style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+        </div>
+
+        <!-- Optional pickup/dropoff -->
+        <div>
+          <label style="display:block; font-size:14px; margin:8px 0 6px;">Pickup point (optional)</label>
+          <input id="pickup" name="pickup" type="text" placeholder="e.g., BRACU Gate"
+                 style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+        </div>
+
+        <div>
+          <label style="display:block; font-size:14px; margin:8px 0 6px;">Drop-off point (optional)</label>
+          <input id="dropoff" name="dropoff" type="text" placeholder="e.g., Mohakhali Bus Stand"
+                 style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+        </div>
+
+        <div style="grid-column:1/-1;">
+          <label style="display:block; font-size:14px; margin:8px 0 6px;">Stoppage (optional)</label>
+          <input id="stoppage" name="stoppage" type="text" placeholder="e.g., Gate 2, Natun Bazar"
+                 style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+        </div>
+
+      </div>
+
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btnPrimary" type="submit" style="width:auto; padding:10px 16px;">
+          Confirm Your Pool
+        </button>
+
+        <div style="color:var(--muted); font-size:13px;">
+          Your pool will stay open until someone joins.
+        </div>
+      </div>
+    </form>
+  </div>
+
+  {% if open_pool %}
+    <div class="card" style="margin-top:14px; padding:18px;">
+      <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+        <div>
+          <h3 style="margin:0 0 6px;">Waiting for someone to join the pool</h3>
+          <p style="margin:0; color:var(--muted); font-size:14px; line-height:1.5;">
+            Your carpool is currently <b>OPEN</b>. This message will stay here until someone joins.
+          </p>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="{% url 'landing' %}" style="text-decoration:none;">
+            <button class="btn" style="width:auto; padding:10px 14px;">Home</button>
+          </a>
+          <a href="{% url 'carpool_join' %}" style="text-decoration:none;">
+            <button class="btn" style="width:auto; padding:10px 14px;">View existing carpools</button>
+          </a>
+          <a href="{% url 'carpool_pool_detail' open_pool.service_id %}" style="text-decoration:none;">
+            <button class="btn btnPrimary" style="width:auto; padding:10px 14px;">Open my pool</button>
+          </a>
+          <form action="{% url 'carpool_cancel' open_pool.service_id %}" method="post" style="margin:0;">
+            {% csrf_token %}
+            <button class="btn" type="submit" style="width:auto; padding:10px 14px; background:#fff; color:#c0392b; border:1px solid #c0392b;">
+              Cancel carpool
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div style="margin-top:12px; display:grid; gap:8px; font-size:14px;">
+        <div><b>Route:</b> {{ open_pool.route_name }}</div>
+        <div><b>From:</b> {{ open_pool.start_location }} &nbsp; <b>To:</b> {{ open_pool.end_location }}</div>
+        <div><b>Time:</b> {{ open_pool.available_time }} &nbsp; <b>Vehicle:</b> {{ open_pool.vehicle_type }} &nbsp; <b>Cost:</b> ৳ {{ open_pool.cost }}</div>
+      </div>
+    </div>
+  {% elif matched_pool %}
+    <div class="card" style="margin-top:14px; padding:18px;">
+      <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+        <div>
+          <h3 style="margin:0 0 6px;">Your latest pool is matched</h3>
+          <p style="margin:0; color:var(--muted); font-size:14px; line-height:1.5;">
+            Someone has joined your pool. Open the details to view passenger information.
+          </p>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="{% url 'landing' %}" style="text-decoration:none;">
+            <button class="btn" style="width:auto; padding:10px 14px;">Home</button>
+          </a>
+          <a href="{% url 'carpool_join' %}" style="text-decoration:none;">
+            <button class="btn" style="width:auto; padding:10px 14px;">View existing carpools</button>
+          </a>
+          <a href="{% url 'carpool_pool_detail' matched_pool.service_id %}" style="text-decoration:none;">
+            <button class="btn btnPrimary" style="width:auto; padding:10px 14px;">Open matched pool</button>
+          </a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <script>
+    (function () {
+      const routeSelect = document.getElementById("route_select");
+      const start = document.getElementById("start_location");
+      const end = document.getElementById("end_location");
+      const pickup = document.getElementById("pickup");
+      const dropoff = document.getElementById("dropoff");
+      const stoppage = document.getElementById("stoppage");
+      const timeInput = document.getElementById("time_input");
+      const timeList = document.getElementById("time_suggestions");
+
+      const defaultTimes = Array.from(timeList.options).map(o => o.value).filter(Boolean);
+
+      function setTimeSuggestions(timesArr) {
+        timeList.innerHTML = "";
+        timesArr.forEach(t => {
+          const opt = document.createElement("option");
+          opt.value = t;
+          timeList.appendChild(opt);
+        });
+      }
+
+      routeSelect.addEventListener("change", function () {
+        const opt = routeSelect.options[routeSelect.selectedIndex];
+        const hasRoute = !!opt.value;
+
+        if (!hasRoute) {
+          setTimeSuggestions(defaultTimes);
+          return;
+        }
+
+        const s = opt.getAttribute("data-start") || "";
+        const e = opt.getAttribute("data-end") || "";
+        const p = opt.getAttribute("data-pickup") || "";
+        const d = opt.getAttribute("data-dropoff") || "";
+        const st = opt.getAttribute("data-stoppage") || "";
+        const times = (opt.getAttribute("data-times") || "").split(",").map(x => x.trim()).filter(Boolean);
+
+        if (s) start.value = s;
+        if (e) end.value = e;
+
+        if (!pickup.value && p) pickup.value = p;
+        if (!dropoff.value && d) dropoff.value = d;
+        if (!stoppage.value && st && st !== "N/A") stoppage.value = st;
+
+        const nextTimes = times.length ? times : defaultTimes;
+        setTimeSuggestions(nextTimes);
+
+        // Helpful auto-fill: only set if the field is empty
+        if (!timeInput.value && nextTimes.length) {
+          timeInput.value = nextTimes[0];
+        }
+      });
+    })();
+  </script>
+{% endblock %}

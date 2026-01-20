@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback Status | CommuteX{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:18px;">
+    <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 6px;">Your Feedback</h2>
+        <p style="margin:0; color:var(--muted); font-size:14px;">Submitted feedback linked to your completed service.</p>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'feedback_page' %}" style="text-decoration:none;">
+          <button class="btn" style="width:auto; padding:10px 14px;">Back</button>
+        </a>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));">
+      <div class="card" style="box-shadow:none;">
+        <div style="font-weight:900; color:var(--primary);">{{ service.route_name }}</div>
+        <div style="margin-top:6px; color:var(--muted); font-size:13px;">{{ service.start_location }} → {{ service.end_location }}</div>
+        <div style="margin-top:6px; font-size:13px;"><span style="color:var(--muted);">Pickup:</span> {{ service.pickup }}</div>
+        <div style="margin-top:4px; font-size:13px;"><span style="color:var(--muted);">Drop-off:</span> {{ service.dropoff }}</div>
+        <div style="margin-top:4px; font-size:13px;"><span style="color:var(--muted);">Time:</span> {{ service.available_time }}</div>
+        <div style="margin-top:4px; font-size:13px;"><span style="color:var(--muted);">Type:</span> {{ service_kind }}</div>
+      </div>
+
+      <div class="card" style="box-shadow:none;">
+        <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
+          <div>
+            <div style="font-weight:900;">Status</div>
+            <div style="margin-top:6px; font-weight:900; color:var(--primary);">{{ fb.status }}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:13px; color:var(--muted);">{{ fb.date }} {{ fb.time }}</div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="font-weight:900;">Categories</div>
+          <div style="margin-top:6px; color:var(--text);">{{ fb.category }}</div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="font-weight:900;">Rating</div>
+          <div style="margin-top:6px; color:var(--text);">{{ fb.ratings }} / 5</div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="font-weight:900;">Comment</div>
+          <div style="margin-top:6px; color:var(--muted);">
+            {% if fb.comment %}{{ fb.comment }}{% else %}—{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

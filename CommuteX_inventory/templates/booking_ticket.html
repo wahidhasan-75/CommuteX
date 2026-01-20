@@ -1,0 +1,241 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Booking Ticket | BRACU Transport</title>
+  <style>
+    :root{
+      --primary:#0B4B95;
+      --muted:#6b7280;
+      --border:rgba(11,75,149,.18);
+      --bg:#f6f9ff;
+      --card:#ffffff;
+      --shadow:0 12px 30px rgba(2,12,27,.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      background: radial-gradient(1200px 500px at 15% 10%, rgba(11,75,149,.12), transparent 60%),
+                  radial-gradient(1000px 500px at 85% 0%, rgba(11,75,149,.10), transparent 55%),
+                  var(--bg);
+      color:#0f172a;
+    }
+    .wrap{max-width:980px; margin:28px auto; padding:0 18px;}
+    .top{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .title h1{margin:0; font-size:22px}
+    .title p{margin:6px 0 0; color:var(--muted); font-size:14px}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:10px 14px;
+      border-radius:12px;
+      border:1px solid rgba(11,75,149,.25);
+      background:var(--primary);
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+      transition: transform .08s ease, filter .15s ease;
+      user-select:none;
+    }
+    .btn:hover{filter:brightness(1.03)}
+    .btn:active{transform:scale(.98)}
+    .btn-ghost{
+      background:#fff; color:var(--primary);
+      border:1px solid var(--border);
+      font-weight:800;
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.86));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:16px;
+      backdrop-filter: blur(8px);
+    }
+    .msg{padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:#fff;}
+    .msg.ok{border-color:rgba(34,197,94,.35); background:rgba(34,197,94,.08); color:#14532d;}
+    .msg.err{border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.06); color:#991b1b;}
+    .ticket{
+      margin-top:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .ticket:before, .ticket:after{
+      content:"";
+      position:absolute;
+      top:50%;
+      width:28px; height:28px;
+      background:var(--bg);
+      border:1px solid rgba(11,75,149,.14);
+      border-radius:50%;
+      transform:translateY(-50%);
+    }
+    .ticket:before{left:-14px;}
+    .ticket:after{right:-14px;}
+    .ticketHeader{
+      display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap;
+      border-bottom:1px dashed rgba(11,75,149,.25);
+      padding-bottom:12px;
+      margin-bottom:12px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 10px; border-radius:999px;
+      background:rgba(11,75,149,.10);
+      border:1px solid rgba(11,75,149,.18);
+      color:var(--primary);
+      font-weight:900;
+      font-size:13px;
+      white-space:nowrap;
+    }
+    .kv{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top:10px;
+    }
+    @media(max-width:720px){ .kv{grid-template-columns:1fr;} }
+    .field{
+      border:1px solid rgba(11,75,149,.14);
+      border-radius:14px;
+      padding:12px;
+      background:#fff;
+    }
+    .k{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:6px;}
+    .v{font-size:15px; font-weight:900; color:#0f172a;}
+    .muted{color:var(--muted)}
+    .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; align-items:center;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="title">
+        <h1>Booking Confirmed</h1>
+        <p>Your seat has been successfully booked. This page is your digital ticket.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-ghost" href="{% url 'landing' %}" style="text-decoration:none;">Home</a>
+      </div>
+    </div>
+
+    {% if not_allowed %}
+      <div class="card">
+        <div class="msg err">
+          You are not allowed to view this ticket.
+        </div>
+      </div>
+    {% else %}
+      <div class="card">
+        <div class="msg ok">
+          ✅ Seat <b>{{ booking.seat_no }}</b> booked for <b>{{ booking.time|time:"h:i A" }}</b> on <b>{{ booking.date }}</b>.
+        </div>
+
+        <div class="card ticket" style="margin-top:14px;">
+          <div class="ticketHeader">
+            <div>
+              <div class="badge">BRACU Transport • Ticket</div>
+              <div style="margin-top:8px; font-size:14px;" class="muted">
+                Booking ID: <b style="color:#0f172a;">{{ booking.booking_id }}</b>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="muted" style="font-size:12px; letter-spacing:.08em; text-transform:uppercase;">Status</div>
+              <div style="font-weight:900; font-size:15px; color:var(--primary);">{{ booking.seat_availability }}</div>
+            </div>
+          </div>
+
+          <div class="kv">
+            <div class="field">
+              <div class="k">Route / Service</div>
+              <div class="v">{{ service.route_name }}</div>
+              <div class="muted" style="margin-top:6px; font-size:13px;">{{ service.start_location }} → {{ service.end_location }}</div>
+            </div>
+
+            <div class="field">
+              <div class="k">Seat</div>
+              <div class="v">{{ booking.seat_no }}</div>
+              <div class="muted" style="margin-top:6px; font-size:13px;">Bus Time: {{ booking.time|time:"h:i A" }}</div>
+            </div>
+
+            <div class="field">
+              <div class="k">Booking Date</div>
+              <div class="v">{{ booking.date }}</div>
+              <div class="muted" style="margin-top:6px; font-size:13px;">(Departure time uses fixed slots)</div>
+            </div>
+
+            <div class="field">
+              <div class="k">Passenger</div>
+              <div class="v">{{ profile_user.name }}</div>
+              <div class="muted" style="margin-top:6px; font-size:13px;">
+                ID: {{ profile_user.user_id }}{% if profile_user.phone %} • Phone: {{ profile_user.phone }}{% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn" id="cancelBtn" type="button">Cancel Booking</button>
+            <span class="muted" style="font-size:13px;">Cancel if your plan changed (so you can book another seat).</span>
+          </div>
+
+          <div id="msgBox" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <script>
+        function getCookie(name){
+          const value = `; ${document.cookie}`;
+          const parts = value.split(`; ${name}=`);
+          if(parts.length === 2) return parts.pop().split(";").shift();
+        }
+
+        const cancelBtn = document.getElementById("cancelBtn");
+        const msgBox = document.getElementById("msgBox");
+
+        // Prevent navigating back to the booking page without cancellation.
+        // If the user presses the browser back button, always send them Home.
+        history.pushState(null, "", window.location.href);
+        window.addEventListener("popstate", () => {
+          window.location.replace("{% url 'landing' %}");
+        });
+
+        function showMsg(type, text){
+          msgBox.innerHTML = `<div class="msg ${type}">${text}</div>`;
+        }
+
+        cancelBtn.addEventListener("click", async () => {
+          cancelBtn.disabled = true;
+          showMsg("", "Cancelling…");
+
+          try{
+            const res = await fetch("{% url 'cancel_booking' booking.booking_id %}", {
+              method: "POST",
+              headers: {
+                "X-CSRFToken": getCookie("csrftoken"),
+              },
+            });
+            const data = await res.json();
+
+            if(!data.ok){
+              showMsg("err", data.error || "Cancel failed.");
+              cancelBtn.disabled = false;
+              return;
+            }
+
+            showMsg("ok", "✅ Booking cancelled. Redirecting to booking page…");
+            window.location.href = "{% url 'booking_page' %}";
+          }catch(err){
+            showMsg("err", "Network error while cancelling.");
+            cancelBtn.disabled = false;
+          }
+        });
+      </script>
+    {% endif %}
+  </div>
+</body>
+</html>

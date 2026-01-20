@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Admin | Driver | CommuteX{% endblock %}
+
+{% block content %}
+<style>
+  .grid{display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));}
+  .field label{display:block; font-size:13px; margin:0 0 6px; color:var(--muted);}
+  .field input,.field select{width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;}
+  .note{color:var(--muted); font-size:12px;}
+</style>
+
+<div class="card" style="padding:18px;">
+  <div style="display:flex; gap:12px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 6px;">{% if mode == "edit" %}Update Driver{% else %}Add Driver{% endif %}</h2>
+      <p style="margin:0; color:var(--muted); font-size:14px;">Manage driver availability and assign to a BRACU transport service.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'admin_driver_list' %}" style="text-decoration:none;">
+        <button class="btn" style="width:auto; padding:10px 14px; background:#fff; color:var(--primary); border:1px solid var(--border);">Back</button>
+      </a>
+    </div>
+  </div>
+
+  <form method="post" style="margin-top:14px;">
+    {% csrf_token %}
+
+    <div class="grid">
+      <div class="field">
+        <label>License No</label>
+        {% if mode == "edit" %}
+          <input type="text" value="{{ form.license_no.value|default:driver.license_no }}" disabled />
+          <input type="hidden" name="license_no" value="{{ form.license_no.value|default:driver.license_no }}" />
+          <div class="note" style="margin-top:6px;">License number cannot be changed.</div>
+        {% else %}
+          <input type="text" name="license_no" value="{{ form.license_no.value|default_if_none:'' }}" placeholder="e.g., D-10293" />
+          {% if form.license_no.errors %}<div class="note" style="color:#ef4444;">{{ form.license_no.errors|striptags }}</div>{% endif %}
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label>Driver Name</label>
+        <input type="text" name="name" value="{{ form.name.value|default_if_none:'' }}" placeholder="Full name" />
+        {% if form.name.errors %}<div class="note" style="color:#ef4444;">{{ form.name.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label>Phone</label>
+        <input type="text" name="phone" value="{{ form.phone.value|default_if_none:'' }}" placeholder="11-digit phone" />
+        {% if form.phone.errors %}<div class="note" style="color:#ef4444;">{{ form.phone.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label>Schedule / Availability</label>
+        <input type="text" name="schedule" value="{{ form.schedule.value|default_if_none:'' }}" placeholder="e.g., 07:00 AM, 05:30 PM" />
+        {% if form.schedule.errors %}<div class="note" style="color:#ef4444;">{{ form.schedule.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label>Assigned Service</label>
+        <select name="service_id">
+          {% for v,label in form.fields.service_id.choices %}
+            <option value="{{ v }}" {% if form.service_id.value == v %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        {% if form.service_id.errors %}<div class="note" style="color:#ef4444;">{{ form.service_id.errors|striptags }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+      <button class="btn btnPrimary" type="submit" style="width:auto; padding:10px 14px;">{% if mode == "edit" %}Save Changes{% else %}Add Driver{% endif %}</button>
+      <a href="{% url 'admin_driver_list' %}" style="text-decoration:none;">
+        <button class="btn" type="button" style="width:auto; padding:10px 14px; background:#fff; color:var(--primary); border:1px solid var(--border);">Cancel</button>
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}
