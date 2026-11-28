@@ -1,4 +1,7 @@
 venv/
+node_modules/
+.railway/cache/
+.railway/migration-snapshot.json
 __pycache__/
 *.pyc
 *.pyo
